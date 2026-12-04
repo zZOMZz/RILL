@@ -1,0 +1,101 @@
+# ─────────────────────────────────────────────────────────────
+# CI：每次 push 到 main、或者向 main 提 PR 时，自动检查代码是否"健康"
+# 文件位置固定：.github/workflows/*.yml —— GitHub 只认这个目录
+# ─────────────────────────────────────────────────────────────
+name: CI                      # 在 GitHub 的 Actions 页面显示的名字
+
+# 1) 触发条件（什么时候跑）
+on:
+  push:
+    branches: [main]          # 推到 main 时跑
+  pull_request:               # 任何指向 main 的 PR 新建/更新时跑
+    branches: [main]
+  workflow_dispatch:          # 允许在网页上手动点 "Run workflow"
+
+# 同一个分支/PR 连续 push 时，取消还在跑的旧任务，省时间
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# 给 GITHUB_TOKEN 最小权限：只读代码
+permissions:
+  contents: read
+
+# 2) jobs：一个 workflow 由若干 job 组成，每个 job 在一台独立的 runner（虚拟机）上跑
+jobs:
+  check:
+    name: Typecheck · Unit tests · Build
+    runs-on: ubuntu-latest    # runner：GitHub 免费提供的 Ubuntu 虚拟机，每次都是全新的
+    timeout-minutes: 15
+
+    # 3) steps：在这台机器上按顺序执行的步骤
+    #    - uses: 调用别人写好的 Action（可复用的步骤）
+    #    - run:  直接执行 shell 命令
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm（版本读取 package.json 里的 packageManager 字段）
+        uses: pnpm/action-setup@v4
+
+      - name: 安装 Node.js，并缓存 pnpm 的依赖
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 安装依赖
+        # --frozen-lockfile：lock 文件和 package.json 对不上就直接失败，保证 CI 与本地一致
+        run: pnpm install --frozen-lockfile
+
+      - name: 类型检查
+        run: pnpm typecheck
+
+      - name: 单元测试
+        run: pnpm test:run
+
+      - name: 构建扩展
+        run: pnpm build
+
+      - name: 打包成 zip
+        run: pnpm zip
+
+      # 把构建产物上传，可以在这次运行的页面里下载下来，直接拖进 chrome://extensions 试用
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-chrome
+          path: .output/*.zip
+          retention-days: 7
+
+  e2e:
+    name: E2E (Playwright)
+    needs: check              # 依赖 check：check 成功后才开始，失败则跳过
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # runner 是全新机器，没有浏览器，需要先装（--with-deps 会顺带装 Linux 系统依赖）
+      - name: 安装 Playwright 的 Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: 构建并运行 E2E
+        run: pnpm test:e2e
+
+      # 只有失败时才上传报告和 trace，方便下载下来排查
+      - name: 上传测试报告
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
