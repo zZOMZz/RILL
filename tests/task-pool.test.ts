@@ -68,6 +68,27 @@ describe('task pool', () => {
     expect(peerFinished).toBe(true);
   });
 
+  it.each([
+    { items: 0, concurrency: 3 },
+    { items: 1, concurrency: 4 },
+    { items: 3, concurrency: 1 },
+    { items: 5, concurrency: 5 },
+  ])('runs every item exactly once ($items items, concurrency $concurrency)', async ({ items, concurrency }) => {
+    const expected = Array.from({ length: items }, (_, index) => index);
+    const started: number[] = [];
+    const results = await runTaskPool({
+      items: expected,
+      concurrency,
+      run: async (value) => {
+        started.push(value);
+        return value;
+      },
+    });
+
+    expect([...started].sort((left, right) => left - right)).toEqual(expected);
+    expect(results.map(({ value }) => value)).toEqual(expected);
+  });
+
   it('rejects invalid concurrency values', async () => {
     await expect(runTaskPool({ items: [1], concurrency: 0, run: async (value) => value })).rejects.toThrow(
       'positive integer',

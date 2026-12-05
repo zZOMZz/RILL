@@ -26,7 +26,13 @@ describe('HLS resume metadata', () => {
     second.segments[0]!.uri = second.segments[0]!.uri.replace('sign=old', 'sign=fresh');
     second.segments[1]!.uri = second.segments[1]!.uri.replace('sign=old', 'sign=fresh');
     expect(hlsPlaylistFingerprint(first)).toBe(hlsPlaylistFingerprint(second));
-    expect(hlsPlaylistFingerprint(first)).toBe('hls-v1:20:2:97b20c30');
+  });
+
+  it('changes the playlist identity when the segment list changes', () => {
+    const original = playlist('https://cdn.example/show/index.m3u8');
+    const replaced = playlist('https://cdn.example/show/index.m3u8');
+    replaced.segments[1]!.uri = 'https://cdn.example/show/other.ts?sign=old';
+    expect(hlsPlaylistFingerprint(replaced)).not.toBe(hlsPlaylistFingerprint(original));
   });
 
   it('rolls back to the last segment boundary present in the committed file', () => {

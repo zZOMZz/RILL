@@ -1,0 +1,70 @@
+{
+  "description": "DASH download with separate video and audio files; video committed 2 of 3 segments, audio's partial file is shorter than its checkpoint and must roll back to the initialization segment.",
+  "savedBy": "0.1.0",
+  "protocol": "dash",
+  "plan": {
+    "video": {
+      "id": "video-1080",
+      "kind": "video",
+      "codecs": "avc1.640028",
+      "width": 1920,
+      "height": 1080,
+      "initialization": { "url": "https://cdn.example/dash/video/init.mp4?sign=refreshed" },
+      "segments": [
+        { "url": "https://cdn.example/dash/video/1.m4s?sign=refreshed" },
+        { "url": "https://cdn.example/dash/video/2.m4s?sign=refreshed" },
+        { "url": "https://cdn.example/dash/video/3.m4s?sign=refreshed" }
+      ]
+    },
+    "audio": {
+      "id": "audio-128k",
+      "kind": "audio",
+      "codecs": "mp4a.40.2",
+      "initialization": { "url": "https://cdn.example/dash/audio.mp4?sign=refreshed", "byteRange": { "offset": 0, "length": 600 } },
+      "segments": [
+        { "url": "https://cdn.example/dash/audio.mp4?sign=refreshed", "byteRange": { "offset": 600, "length": 3000 } },
+        { "url": "https://cdn.example/dash/audio.mp4?sign=refreshed", "byteRange": { "offset": 3600, "length": 3000 } },
+        { "url": "https://cdn.example/dash/audio.mp4?sign=refreshed", "byteRange": { "offset": 6600, "length": 2400 } }
+      ]
+    }
+  },
+  "checkpoint": {
+    "version": 2,
+    "protocol": "dash",
+    "planFingerprint": "dash-plan-v1:dash-track-v1:3:26d19b2a:dash-track-v1:3:640ffd25",
+    "directoryName": "Downloads",
+    "directoryHandleId": "directory-1",
+    "finalFilename": "Concert.mp4",
+    "completedSegments": 3,
+    "totalSegments": 6,
+    "bytesWritten": 14500,
+    "tracks": {
+      "video": {
+        "trackId": "video-1080",
+        "fingerprint": "dash-track-v1:3:26d19b2a",
+        "partialFilename": "Concert.video.part.mp4",
+        "initializationBytes": 900,
+        "completedSegments": 2,
+        "totalSegments": 3,
+        "bytesWritten": 10900,
+        "segmentEndOffsets": [5900, 10900]
+      },
+      "audio": {
+        "trackId": "audio-128k",
+        "fingerprint": "dash-track-v1:3:640ffd25",
+        "partialFilename": "Concert.audio.part.mp4",
+        "initializationBytes": 600,
+        "completedSegments": 1,
+        "totalSegments": 3,
+        "bytesWritten": 3600,
+        "segmentEndOffsets": [3600]
+      }
+    },
+    "updatedAt": 1790000000000
+  },
+  "partialFileSizes": { "video": 12000, "audio": 3000 },
+  "expectedResume": {
+    "video": { "initializationBytes": 900, "completedSegments": 2, "bytesWritten": 10900, "segmentEndOffsets": [5900, 10900] },
+    "audio": { "initializationBytes": 600, "completedSegments": 0, "bytesWritten": 600, "segmentEndOffsets": [] }
+  }
+}
