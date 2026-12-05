@@ -14,7 +14,7 @@ export const test = base.extend<{ media: MediaFixture; extensionId: string }>({
     await access(join(extensionPath, 'manifest.json'));
     const profile = await mkdtemp(join(tmpdir(), 'download-extension-e2e-profile-'));
     const context = await chromium.launchPersistentContext(profile, {
-      channel: 'chromium', headless: true, locale: 'en-US',
+      channel: 'chromium', headless: true, reducedMotion: 'reduce',locale: 'en-US',
       viewport: { width: 1280, height: 900 },
       args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`, '--lang=en-US'],
     });
@@ -98,11 +98,18 @@ export async function outputNames(page: Page): Promise<string[]> {
   });
 }
 
+// 原传输大文件的方式太浪费内存
 export async function outputBytes(page: Page, filename: string): Promise<Uint8Array> {
-  const bytes = await page.evaluate(async (name) => {
+  const base64 = await page.evaluate(async (name) => {
     const directory = await (await navigator.storage.getDirectory()).getDirectoryHandle('e2e-output');
     const file = await (await directory.getFileHandle(name)).getFile();
-    return Array.from(new Uint8Array(await file.arrayBuffer()));
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    return dataUrl.slice(dataUrl.indexOf(',') + 1);
   }, filename);
-  return Uint8Array.from(bytes);
+  return new Uint8Array(Buffer.from(base64, 'base64'));
 }
