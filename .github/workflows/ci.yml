@@ -72,8 +72,6 @@ jobs:
     name: E2E (Playwright)
     needs: check              # 依赖 check：check 成功后才开始，失败则跳过
     # 临时：E2E 在 Linux runner 上下载会卡在 "Downloading"（本地 macOS 通过），根因待查。
-    # 失败时仍会上传报告，但不让整个 CI 变红。修好后删掉这一行。
-    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
