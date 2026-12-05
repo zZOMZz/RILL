@@ -1,0 +1,28 @@
+{
+  "description": "fMP4 HLS download interrupted after 2 of 3 segments; the playlist is re-fetched with fresh signed URLs before resuming.",
+  "savedBy": "0.1.0",
+  "protocol": "hls",
+  "playlist": {
+    "url": "https://cdn.example/lecture/720p/index.m3u8?token=refreshed",
+    "text": "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:120\n#EXT-X-MAP:URI=\"init.mp4?sign=refreshed\"\n#EXTINF:4.000,\nseg-120.m4s?sign=refreshed\n#EXTINF:4.000,\nseg-121.m4s?sign=refreshed\n#EXTINF:3.200,\nseg-122.m4s?sign=refreshed\n#EXT-X-ENDLIST"
+  },
+  "checkpoint": {
+    "version": 1,
+    "playlistFingerprint": "hls-v1:120:3:d8e521a9",
+    "directoryName": "Downloads",
+    "directoryHandleId": "directory-1",
+    "partialFilename": "Lecture 01.part.mp4",
+    "finalFilename": "Lecture 01.mp4",
+    "completedSegments": 2,
+    "totalSegments": 3,
+    "bytesWritten": 3400,
+    "segmentEndOffsets": [1800, 3400],
+    "updatedAt": 1790000000000
+  },
+  "partialFileSize": 3900,
+  "expectedResume": {
+    "completedSegments": 2,
+    "bytesWritten": 3400,
+    "segmentEndOffsets": [1800, 3400]
+  }
+}
