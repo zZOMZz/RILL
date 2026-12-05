@@ -16,7 +16,7 @@ export async function runTaskPool<Item, Result>({
   run,
   shouldStop,
 }: TaskPoolOptions<Item, Result>): Promise<Array<TaskPoolResult<Result>>> {
-  if (!Number.isInteger(concurrency) || concurrency < 0) {
+  if (!Number.isInteger(concurrency) || concurrency <= 0) {
     throw new Error('Task pool concurrency must be a positive integer.');
   }
 
