@@ -83,9 +83,30 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      # 旧写法
       # runner 是全新机器，没有浏览器，需要先装（--with-deps 会顺带装 Linux 系统依赖）
-      - name: 安装 Playwright 的 Chromium
+      # - name: 安装 Playwright 的 Chromium
+      #   run: pnpm exec playwright install --with-deps chromium
+
+      # 缓存 Playwright
+      - name: 读取 Playwright 版本
+        id: pw
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: 缓存 Playwright 浏览器
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: 安装 Chromium 和系统依赖（缓存未命中）
+        if: steps.pw-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium
+
+      - name: 只安装系统依赖（缓存命中）
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
 
       # 部分 E2E 用例会调用 ffmpeg 生成测试视频，runner 上默认没有，需要自己装
       - name: 安装 ffmpeg
