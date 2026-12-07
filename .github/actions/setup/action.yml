@@ -16,5 +16,5 @@ runs:
         cache: pnpm
     - name: 安装依赖
       shell: bash
-      run: pnpm install --forzen-lockfile
+      run: pnpm install --frozen-lockfile
   
