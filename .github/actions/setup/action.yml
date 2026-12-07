@@ -1,0 +1,20 @@
+# .github/actions/setup/action.yml
+name: 准备 Node + pnpm 环境
+description: 安装 pnpm 和 Node.js （带依赖缓存），然后安装依赖
+inputs:
+  node-version:
+    description: Node.js 版本
+    required: false
+    default: '24' 
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: pnpm
+    - name: 安装依赖
+      shell: bash
+      run: pnpm install --frozen-lockfile
+  

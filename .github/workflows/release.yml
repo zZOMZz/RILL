@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # 让 checkout 拉取完整历史，判断这个提交是不是 main 的祖先
       - name: 确认 tag 指向的提交已经合并进 main
@@ -28,12 +28,7 @@ jobs:
             exit 1
           fi
           echo "$GITHUB_SHA 在 main 上"
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       # 一段自己写的小脚本：tag 和 package.json 版本不一致就失败，防止发错版本
       - name: 校验 tag 与 package.json 版本一致
