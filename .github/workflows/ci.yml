@@ -54,6 +54,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: extension-chrome
+          include-hidden-files: true
           path: .output/*.zip
           retention-days: 7
 
