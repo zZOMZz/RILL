@@ -2,15 +2,15 @@
 # CI：每次 push 到 main、或者向 main 提 PR 时，自动检查代码是否"健康"
 # 文件位置固定：.github/workflows/*.yml —— GitHub 只认这个目录
 # ─────────────────────────────────────────────────────────────
-name: CI                      # 在 GitHub 的 Actions 页面显示的名字
+name: CI # 在 GitHub 的 Actions 页面显示的名字
 
 # 1) 触发条件（什么时候跑）
 on:
   push:
-    branches: [main]          # 推到 main 时跑
-  pull_request:               # 任何指向 main 的 PR 新建/更新时跑
+    branches: [main] # 推到 main 时跑
+  pull_request: # 任何指向 main 的 PR 新建/更新时跑
     branches: [main]
-  workflow_dispatch:          # 允许在网页上手动点 "Run workflow"
+  workflow_dispatch: # 允许在网页上手动点 "Run workflow"
 
 # 同一个分支/PR 连续 push 时，取消还在跑的旧任务，省时间
 concurrency:
@@ -25,7 +25,7 @@ permissions:
 jobs:
   check:
     name: Typecheck · Unit tests · Build
-    runs-on: ubuntu-latest    # runner：GitHub 免费提供的 Ubuntu 虚拟机，每次都是全新的
+    runs-on: ubuntu-latest # runner：GitHub 免费提供的 Ubuntu 虚拟机，每次都是全新的
     timeout-minutes: 15
 
     # 3) steps：在这台机器上按顺序执行的步骤
@@ -37,8 +37,11 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: 类型检查
+      - name: 类型检查（插件）
         run: pnpm typecheck
+
+      - name: 类型检查（运行时）
+        run: pnpm typecheck:runtime
 
       - name: 单元测试
         run: pnpm test:run
@@ -89,3 +92,35 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # matrix job
+  runtime:
+    name: Runtime (Node ${{ matrix.node }} · ${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24, 26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@7
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node }}
+      - name: 打包运行时
+        run: pnpm run build:runtime
+      - name: 用打包产物做一次真实下载
+        run: pnpm check:runtime
+
+  # 汇总 job
+  runtime-ok:
+    needs: runtime
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "${{ needs.runtime.result }}" != "success" ]; then
+            echo "::error::runtime matrix 结果：${{ needs.runtime.result }}"
+            exit 1
+          fi
