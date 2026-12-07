@@ -17,4 +17,5 @@
 - [ ] **GitHub Actions 依赖的 action 版本过旧**：`actions/checkout@v4`、`actions/setup-node@v4`、`pnpm/action-setup@v4` 基于已弃用的 Node 20，CI 页面有弃用提示。
 - [ ] **单元测试 step 超时过宽**：单测正常约 3 秒，目前只有 job 级 `timeout-minutes: 15`，挂起时要等满 15 分钟才失败。
 - [ ] **本地 typecheck 被残留文件干扰**：被 gitignore 的 `test-results/ui-preview/preview.tsx` 会让本地 `pnpm typecheck` 报错（CI 不受影响）。
+- [ ] **runtime matrix 暂未覆盖 macOS**：PR #10 中托管 macOS runner 排队超过 10 分钟仍未分配机器，已从 `ci.yml` 的 runtime matrix 去掉 macOS。运行时库在 macOS 上目前只有本地手动验证。
 - [ ] **仓库里遗留一个停用的规则集** `disable_force_push`，作用已被 `protect-main` 覆盖。
