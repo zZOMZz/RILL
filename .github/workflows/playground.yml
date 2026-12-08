@@ -1,0 +1,41 @@
+name: Playground
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  secrets-and-vars:
+    runs-on: ubuntu-latest
+    steps: 
+      - name: 读取 variable 和 secret
+        env:
+          DEMO_VAR: ${{ vars.DEMO_VAR }}
+          DEMO_SECRET: ${{ secrets.DEMO_SECRET }}
+        run: |
+          echo "variable: $DEMO_VAR"
+          echo "secret: $DEMO_SECRET"
+          echo "secret 长度: ${#DEMO_SECRET}"
+          echo "secret 经过 base64: $(printf %s "$DEMO_SECRET" | base64)"
+
+  comment-read-only:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 只读 token 尝试评论 PR （预期失败）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "来自只读 Token"
+  
+  comment-with-permission:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: 有权限的 token 评论 PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "来自 pull-request:write的token"
