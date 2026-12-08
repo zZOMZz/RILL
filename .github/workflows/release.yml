@@ -9,25 +9,29 @@ name: Release
 on:
   push:
     tags: ['v*']              # 只有推 v 开头的 tag 才触发
+  workflow_dispatch:
 
 permissions:
-  contents: write             # 创建 Release 需要写权限
+  contents: read             # 默认只读；只有 publish 单独拿写权限
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # 让 checkout 拉取完整历史，判断这个提交是不是 main 的祖先
+
       - name: 确认 tag 指向的提交已经合并进 main
+        if: github.event_name == 'push'
         run: |
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::$GITHUB_REF_NAME 指向的提交不在 main 上，拒绝发布"
             exit 1
           fi
           echo "$GITHUB_SHA 在 main 上"
+
       - uses: ./.github/actions/setup
 
       # 一段自己写的小脚本：tag 和 package.json 版本不一致就失败，防止发错版本
@@ -45,8 +49,33 @@ jobs:
       - run: pnpm test:run
       - run: pnpm zip
 
-      # gh 是 runner 上预装的 GitHub CLI；GH_TOKEN 用的是每次运行自动生成的临时 token
-      - name: 创建 GitHub Release 并上传 zip
+      # 使用已有的 action 上传
+      - uses: actions/upload-artifact@v7
+        with: 
+          name: release-zip
+          path: .output/*.zip
+          include-hidden-files: true
+          if-no-files-found: error  # 找不到文件就失败，而不是只给 warning
+
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-zip
+          path: dist
+      
+      - name: 创建 Github Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" .output/*.zip --generate-notes --title "$GITHUB_REF_NAME"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
