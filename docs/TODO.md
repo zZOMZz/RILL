@@ -20,3 +20,4 @@
 - [ ] **runtime matrix 暂未覆盖 macOS**：PR #10 中托管 macOS runner 排队超过 10 分钟仍未分配机器，已从 `ci.yml` 的 runtime matrix 去掉 macOS。运行时库在 macOS 上目前只有本地手动验证。
 - [ ] **仓库里遗留一个停用的规则集** `disable_force_push`，作用已被 `protect-main` 覆盖。
 - [ ] manifest 没有固定 `key`：解压版插件的 ID 由加载目录的路径决定，从 GitHub Release 下载新版后如果换了目录加载，ID 会变，设置和下载断点数据都会丢失（`wxt.config.ts` 的 `manifest`）
+- [ ] **Koala E2E 偶发卡在 "Queued"**：`tests/e2e/koala.spec.ts` 的不同用例在 CI 上偶发失败，任务状态 45 秒内一直是 `Queued`（run 48146500498 的 `:7`，run 48169199068 的 `:40`），两次所在 PR 都没有改产品代码。Koala 站点在测试里是 `koala-fixture.ts` 用 `context.route` 完全模拟的，只有播放器 SDK（`g.alicdn.com/.../2.37.0/...`，固定版本）从外网拉取，所以大概率不是"网站更新"。
