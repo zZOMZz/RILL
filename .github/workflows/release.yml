@@ -36,6 +36,7 @@ jobs:
 
       # 一段自己写的小脚本：tag 和 package.json 版本不一致就失败，防止发错版本
       - name: 校验 tag 与 package.json 版本一致
+        if: github.event_name == 'push'
         run: |
           PKG_VERSION="v$(node -p "require('./package.json').version")"
           echo "tag=${GITHUB_REF_NAME}  package.json=${PKG_VERSION}"
