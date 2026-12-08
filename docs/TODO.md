@@ -19,3 +19,4 @@
 - [ ] **本地 typecheck 被残留文件干扰**：被 gitignore 的 `test-results/ui-preview/preview.tsx` 会让本地 `pnpm typecheck` 报错（CI 不受影响）。
 - [ ] **runtime matrix 暂未覆盖 macOS**：PR #10 中托管 macOS runner 排队超过 10 分钟仍未分配机器，已从 `ci.yml` 的 runtime matrix 去掉 macOS。运行时库在 macOS 上目前只有本地手动验证。
 - [ ] **仓库里遗留一个停用的规则集** `disable_force_push`，作用已被 `protect-main` 覆盖。
+- [ ] manifest 没有固定 `key`：解压版插件的 ID 由加载目录的路径决定，从 GitHub Release 下载新版后如果换了目录加载，ID 会变，设置和下载断点数据都会丢失（`wxt.config.ts` 的 `manifest`）
