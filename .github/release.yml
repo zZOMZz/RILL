@@ -1,0 +1,13 @@
+# 控制 Github 自动生成的 Release 说明 （gh release create --generate-notes）
+changelog:
+  exclude:
+    labels: [skip-changelog]
+  categories:
+    - title: 🎉 新功能
+      labels: [feature]
+    - title: 🐛 修复
+      labels: [bug]
+    - title: 🔧 工程
+      labels: [ci, test, docs]
+    - title: 其他
+      labels: ["*"]
