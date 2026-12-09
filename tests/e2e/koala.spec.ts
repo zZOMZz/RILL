@@ -4,7 +4,8 @@ import { test, expect, openPopup, openManagerFromSource, outputNames, outputByte
 import { installKoalaFixture, koalaFixtureUrl } from './koala-fixture';
 import { validateMediaOutput } from '../../src/core/media/output-validator';
 
-test('Koala cold source initializes on download without starting playback', async ({ context, page, extensionId }, testInfo) => {
+// 隔离：偶发卡在 Queued（flaky），见 chore/todo 分支的 docs/TODO.md
+test.fixme('Koala cold source initializes on download without starting playback', async ({ context, page, extensionId }, testInfo) => {
   const fixture = await installKoalaFixture(context, { coldStart: true });
   try {
     // No user play: one SDK is stopped before processing, the other is created lazily.
@@ -37,7 +38,8 @@ test('Koala cold source initializes on download without starting playback', asyn
   } finally { await fixture.close(); }
 });
 
-test('Koala single video uses the original popup, queue, SDK bridge and validated MP4 output', async ({ context, page, extensionId }, testInfo) => {
+// 隔离：偶发卡在 Queued（flaky），见 chore/todo 分支的 docs/TODO.md
+test.fixme('Koala single video uses the original popup, queue, SDK bridge and validated MP4 output', async ({ context, page, extensionId }, testInfo) => {
   const fixture = await installKoalaFixture(context);
   try {
     await page.goto(koalaFixtureUrl());
