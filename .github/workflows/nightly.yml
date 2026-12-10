@@ -1,0 +1,34 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '37 18 * * *'     # UTC 18:37 = 北京时间次日 02:37
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/nightly.yml]   # 只有改这个文件的 PR 才会触发
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime-macos:
+    name: Runtime (Node ${{ matrix.node }} · macOS)
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          node-version: ${{ matrix.node }}
+      - name: 打包运行时
+        run: pnpm run build:runtime
+      - name: 用打包产物做一次真实下载
+        run: pnpm check:runtime
