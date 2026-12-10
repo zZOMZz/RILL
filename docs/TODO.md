@@ -21,7 +21,7 @@
 - [ ] **仓库里遗留一个停用的规则集** `disable_force_push`，作用已被 `protect-main` 覆盖。
 - [ ] manifest 没有固定 `key`：解压版插件的 ID 由加载目录的路径决定，从 GitHub Release 下载新版后如果换了目录加载，ID 会变，设置和下载断点数据都会丢失（`wxt.config.ts` 的 `manifest`）
 - [ ] **E2E 偶发卡在 "Queued"（已隔离，PR #16）**：点击 Start queue 后，任务状态偶尔一直是 `Queued` 直到超时。所在的 PR 都没有改产品代码。
-  - 失败记录：run 48146500498（`koala.spec.ts:7`）；run 48169199068 attempt 1（`koala.spec.ts:40`）；run 48416259127，即 PR #15，attempt 1（`extension.spec.ts:129`、`koala.spec.ts:40`）、attempt 2（`extension.spec.ts:129`）。
+  - 失败记录：run 48146500498（`koala.spec.ts:7`）；run 48169199068 attempt 1（`koala.spec.ts:40`）；run 48416259127，即 PR #15，attempt 1（`extension.spec.ts:129`、`koala.spec.ts:40`）、attempt 2（`extension.spec.ts:129`）；run 48625324318，即 PR #24（只加了 `nightly.yml`，`koala.spec.ts:76`，未隔离的用例，trace 里有同一句提示）。
   - 已验证的原因：选择输出文件夹是异步的，文件夹还没生效时点了 Start，`entrypoints/manager/App.tsx` 的 `startQueue` 只提示 "Choose an output directory before starting the queue." 就返回，任务没有启动；Start 按钮此时是可点的。PR #15 attempt 1 两条失败用例的 trace 里都有这句提示，同次通过的用例里都没有。本地把模拟的文件夹选择器延迟 500ms，3 条用例全部失败；点 Start 前先等文件夹名出现，3 条全部通过。
   - 与 Koala 网站更新无关（站点在测试里是模拟的）。
   - 已用 `test.fixme` 隔离：`extension.spec.ts` 的 "Bilibili PGC discovery…"、`koala.spec.ts` 的 "Koala cold source…" 和 "Koala single video…"。隔离期间这 3 个场景没有 E2E 保护。
