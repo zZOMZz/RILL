@@ -1,4 +1,5 @@
 /** Version-sensitive SDK objects stay inside the page adapter and never cross extension IPC. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the SDK has no stable types
 export type AliplayerObject = Record<string, any>;
 
 export function observeSdkConstructor(host: AliplayerObject, name: string, onInstance: (instance: AliplayerObject) => void): () => void {
@@ -8,7 +9,7 @@ export function observeSdkConstructor(host: AliplayerObject, name: string, onIns
   const set = (value: unknown) => {
     original = value;
     if (typeof value !== 'function') { wrapped = value; return; }
-    const proxy: Function = new Proxy(value, {
+    const proxy: object = new Proxy(value, {
       construct(target, args, newTarget): object {
         const instance: AliplayerObject = Reflect.construct(target, args, newTarget === proxy ? target : newTarget);
         try { onInstance(instance); } catch { /* Observation must never break playback. */ }

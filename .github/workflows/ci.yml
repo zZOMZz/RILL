@@ -37,6 +37,9 @@ jobs:
 
       - uses: ./.github/actions/setup
 
+      - name: 代码检查
+        run: pnpm lint
+
       - name: 类型检查（插件）
         run: pnpm typecheck
 

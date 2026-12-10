@@ -23,7 +23,7 @@ const context = {
 };
 const selection = { videoItag: 401, audioItag: 140 };
 type Fixture = { type: 'audio' | 'video'; init: Uint8Array; data: Uint8Array };
-let fixtures: Fixture[] = [];
+const fixtures: Fixture[] = [];
 
 class Destination implements RandomAccessBinaryWriter {
   data = new Uint8Array(0);

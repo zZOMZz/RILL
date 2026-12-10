@@ -88,7 +88,7 @@ export function parseAttributeList(input: string): Record<string, string> {
     const key = input.slice(cursor, equals).trim().toUpperCase();
     cursor = equals + 1;
 
-    let value = '';
+    let value: string;
     if (input[cursor] === '"') {
       cursor += 1;
       const start = cursor;

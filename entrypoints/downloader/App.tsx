@@ -167,6 +167,9 @@ export function App() {
       }
     })();
     return () => { controller.abort(); abortController.current?.abort(); };
+    // Inspect once per candidate. Depending on `t` or `loadText` would re-run this when settings
+    // load or on every render, and the cleanup would abort a download in progress.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candidateId, tabId, requestedVideoTrackId]);
 
   const changeVariant = async (uri: string) => {

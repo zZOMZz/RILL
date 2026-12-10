@@ -354,6 +354,8 @@ export function App() {
         setLoading(false);
       }
     })();
+    // Initialize once per source tab. Depending on `t` would rescan and enqueue again when the language changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sourceTabId]);
 
   useEffect(() => {
