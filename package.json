@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@wxt-dev/module-react": "1.2.2",
-    "fast-xml-parser": "5.11.0",
+    "fast-xml-parser": "5.12.1",
     "googlevideo": "4.1.1",
     "mux.js": "7.1.0",
     "react": "19.2.8",
