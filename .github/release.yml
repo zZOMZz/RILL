@@ -9,5 +9,7 @@ changelog:
       labels: [bug]
     - title: 🔧 工程
       labels: [ci, test, docs]
+    - title: 📦 依赖
+      labels: [dependencies]
     - title: 其他
       labels: ["*"]

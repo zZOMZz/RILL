@@ -1,0 +1,30 @@
+version: 2
+updates:
+  - package-ecosystem: npm            # pnpm 也写 npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    cooldown:
+      default-days: 7                 # 新版本发布满 7 天才提 PR
+    groups:
+      minor-and-patch:                # 小版本合成一个 PR，大版本各自一个
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+      include: scope                  # 标题变成 chore(deps): ...
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/*            # 你的 composite action 要单独列出
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
