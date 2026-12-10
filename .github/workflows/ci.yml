@@ -37,6 +37,14 @@ jobs:
 
       - uses: ./.github/actions/setup
 
+      - name: 代码检查
+        run: pnpm lint
+
+      - name: 检查 workflow 文件
+        uses: docker://rhysd/actionlint:1.7.12
+        with: 
+          args: -color
+
       - name: 类型检查（插件）
         run: pnpm typecheck
 

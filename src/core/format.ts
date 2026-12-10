@@ -38,6 +38,7 @@ export function displayUrl(rawUrl: string): string {
 export function safeFilename(value: string, fallback = 'video'): string {
   const sanitized = value
     .normalize('NFKC')
+    // eslint-disable-next-line no-control-regex -- control characters are invalid in filenames
     .replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_')
     .replace(/[. ]+$/g, '')
     .trim();

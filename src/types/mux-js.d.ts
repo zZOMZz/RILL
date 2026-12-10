@@ -20,8 +20,7 @@ declare module 'mux.js' {
 
   type TransmuxerEvent = 'data' | 'done' | 'videoSegmentTimingInfo' | 'audioSegmentTimingInfo';
 
-  class Transmuxer {
-    constructor(options?: TransmuxerOptions);
+  interface Transmuxer {
     on(event: 'data', listener: (segment: TransmuxedSegment) => void): void;
     on(event: 'done', listener: () => void): void;
     on(
@@ -36,7 +35,7 @@ declare module 'mux.js' {
 
   const muxjs: {
     mp4: {
-      Transmuxer: typeof Transmuxer;
+      Transmuxer: new (options?: TransmuxerOptions) => Transmuxer;
     };
   };
 
